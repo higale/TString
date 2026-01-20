@@ -1,13 +1,17 @@
-// TString.h
-// Lightweight cross-platform string class using TCHAR abstraction, similar to MFC CString (2007-03-04, gale)
-//
-// Note: TCHAR is a Microsoft/Windows-specific type that represents either 'char' (ANSI) or 'wchar_t' (Unicode),
-// depending on whether UNICODE is defined. This class provides a CString-like interface that works with both
-// ANSI and Unicode builds on Windows, and emulates the same behavior on non-Windows platforms by defining
-// TCHAR and related macros/types as needed. This allows code to be written once and compiled for either
-// character encoding, supporting both Windows and non-Windows systems with minimal changes.
-// version 1.0.1
-// modified by gale 2026-01-13
+/**
+ * @file TString.h
+ * @brief Lightweight cross-platform string class using TCHAR abstraction, similar to MFC CString
+ * @author gale
+ * @date 2007-03-04
+ * @version 1.0.2
+ * @date 2026-01-20 (modified)
+ *
+ * @note TCHAR is a Microsoft/Windows-specific type that represents either 'char' (ANSI) or 'wchar_t' (Unicode),
+ * depending on whether UNICODE is defined. This class provides a CString-like interface that works with both
+ * ANSI and Unicode builds on Windows, and emulates the same behavior on non-Windows platforms by defining
+ * TCHAR and related macros/types as needed. This allows code to be written once and compiled for either
+ * character encoding, supporting both Windows and non-Windows systems with minimal changes.
+ */
 #pragma once
 
 #include <wchar.h>
@@ -45,10 +49,10 @@ typedef char TCHAR;
 #endif
 #endif
 
-// Maximum formatted string length for Format
+/** Maximum formatted string length for Format */
 const int TSTRING_MAX_FORMAT_CHARS = 1024 * 1024;
 
-// TCHAR string class with common operations (CString-like)
+/** TCHAR string class with common operations (CString-like) */
 class TString
 {
 protected: // Buffer pointer and size (includes terminator)
@@ -56,26 +60,38 @@ protected: // Buffer pointer and size (includes terminator)
     int m_nSize;
 
 public: // Construction and destruction
-    // Default constructor: empty string
+    /**
+     * Default constructor: empty string
+     * Creates an empty string with just a null terminator
+     */
     TString() : m_lpszStr(new TCHAR[1]), m_nSize(1)
     {
         m_lpszStr[0] = _T('\0');
     }
 
-    // Reserve capacity for nLen characters
+    /**
+     * Reserve capacity for nLen characters
+     * @param nLen The number of characters to reserve (excluding null terminator)
+     */
     TString(int nLen) : m_lpszStr(new TCHAR[nLen + 1]), m_nSize(nLen + 1)
     {
         memset(m_lpszStr, 0, m_nSize * sizeof(TCHAR));
     }
 
-    // Construct from a single character
+    /**
+     * Construct from a single character
+     * @param chData The character to initialize the string with
+     */
     TString(const TCHAR chData) : m_lpszStr(new TCHAR[2]), m_nSize(2)
     {
         m_lpszStr[0] = chData;
         m_lpszStr[1] = _T('\0');
     }
 
-    // Construct from a C-style string
+    /**
+     * Construct from a C-style string
+     * @param lpszData Null-terminated string to copy (NULL will create empty string)
+     */
     TString(const TCHAR *lpszData)
     {
         if (!lpszData)
@@ -93,14 +109,20 @@ public: // Construction and destruction
         }
     }
 
-    // Copy constructor
+    /**
+     * Copy constructor
+     * @param strData The TString object to copy from
+     */
     TString(const TString &strData) : m_lpszStr(new TCHAR[strData.m_nSize]), m_nSize(strData.m_nSize)
     {
         _tcscpy(m_lpszStr, strData.m_lpszStr);
     }
 
 #if __cplusplus >= 201103L
-    // Move constructor (C++11)
+    /**
+     * Move constructor (C++11)
+     * @param other The TString object to move from (will be left in empty state)
+     */
     TString(TString &&other) noexcept : m_lpszStr(other.m_lpszStr), m_nSize(other.m_nSize)
     {
         other.m_lpszStr = nullptr;
@@ -108,14 +130,21 @@ public: // Construction and destruction
     }
 #endif
 
-    // Destructor
+    /**
+     * Destructor
+     * Frees the internal string buffer
+     */
     ~TString()
     {
         delete[] m_lpszStr;
     }
 
 public: // Operator overloads
-    // Assign from TString
+    /**
+     * Assign from TString
+     * @param strData The TString object to assign from
+     * @return Reference to this object
+     */
     TString &operator=(const TString &strData)
     {
         if (this != &strData)
@@ -129,7 +158,11 @@ public: // Operator overloads
     }
 
 #if __cplusplus >= 201103L
-    // Move assignment (C++11)
+    /**
+     * Move assignment (C++11)
+     * @param other The TString object to move from (will be left in empty state)
+     * @return Reference to this object
+     */
     TString &operator=(TString &&other) noexcept
     {
         if (this != &other)
@@ -144,7 +177,11 @@ public: // Operator overloads
     }
 #endif
 
-    // Assign from character
+    /**
+     * Assign from character
+     * @param chData The character to assign
+     * @return Reference to this object
+     */
     TString &operator=(const TCHAR chData)
     {
         delete[] m_lpszStr;
@@ -155,7 +192,11 @@ public: // Operator overloads
         return *this;
     }
 
-    // Assign from C-style string
+    /**
+     * Assign from C-style string
+     * @param lpszData Null-terminated string to assign (NULL will clear the string)
+     * @return Reference to this object
+     */
     TString &operator=(const TCHAR *lpszData)
     {
         if (!lpszData)
@@ -175,7 +216,11 @@ public: // Operator overloads
         return *this;
     }
 
-    // Equality with C-style string
+    /**
+     * Equality with C-style string
+     * @param lpszData String to compare with
+     * @return true if strings are equal, false otherwise
+     */
     bool operator==(const TCHAR *lpszData) const
     {
         if (!lpszData)
@@ -183,13 +228,21 @@ public: // Operator overloads
         return _tcscmp(m_lpszStr, lpszData) == 0;
     }
 
-    // Inequality with C-style string
+    /**
+     * Inequality with C-style string
+     * @param lpszData String to compare with
+     * @return true if strings are not equal, false otherwise
+     */
     bool operator!=(const TCHAR *lpszData) const
     {
         return !(*this == lpszData);
     }
 
-    // Lexicographic compare (<)
+    /**
+     * Lexicographic compare (<)
+     * @param lpszData String to compare with
+     * @return true if this string is lexicographically less than lpszData
+     */
     bool operator<(const TCHAR *lpszData) const
     {
         if (!lpszData)
@@ -197,7 +250,11 @@ public: // Operator overloads
         return _tcscmp(m_lpszStr, lpszData) < 0;
     }
 
-    // Lexicographic compare (<=)
+    /**
+     * Lexicographic compare (<=)
+     * @param lpszData String to compare with
+     * @return true if this string is lexicographically less than or equal to lpszData
+     */
     bool operator<=(const TCHAR *lpszData) const
     {
         if (!lpszData)
@@ -205,7 +262,11 @@ public: // Operator overloads
         return _tcscmp(m_lpszStr, lpszData) <= 0;
     }
 
-    // Lexicographic compare (>)
+    /**
+     * Lexicographic compare (>)
+     * @param lpszData String to compare with
+     * @return true if this string is lexicographically greater than lpszData
+     */
     bool operator>(const TCHAR *lpszData) const
     {
         if (!lpszData)
@@ -213,7 +274,11 @@ public: // Operator overloads
         return _tcscmp(m_lpszStr, lpszData) > 0;
     }
 
-    // Lexicographic compare (>=)
+    /**
+     * Lexicographic compare (>=)
+     * @param lpszData String to compare with
+     * @return true if this string is lexicographically greater than or equal to lpszData
+     */
     bool operator>=(const TCHAR *lpszData) const
     {
         if (!lpszData)
@@ -221,7 +286,11 @@ public: // Operator overloads
         return _tcscmp(m_lpszStr, lpszData) >= 0;
     }
 
-    // Concatenate with C-style string
+    /**
+     * Concatenate with C-style string
+     * @param lpszData String to append
+     * @return New TString containing concatenated result
+     */
     TString operator+(const TCHAR *lpszData) const
     {
         if (!lpszData || *lpszData == _T('\0'))
@@ -235,13 +304,22 @@ public: // Operator overloads
         return result;
     }
 
-    // Concatenate with TString
+    /**
+     * Concatenate with TString
+     * @param other TString to append
+     * @return New TString containing concatenated result
+     */
     TString operator+(const TString &other) const
     {
         return *this + other.m_lpszStr;
     }
 
-    // Concatenate (C-style string + TString)
+    /**
+     * Concatenate (C-style string + TString)
+     * @param lpszLeft Left operand (C-style string)
+     * @param strRight Right operand (TString)
+     * @return New TString containing concatenated result
+     */
     friend TString operator+(const TCHAR *lpszLeft, const TString &strRight)
     {
         if (!lpszLeft || *lpszLeft == _T('\0'))
@@ -255,7 +333,10 @@ public: // Operator overloads
         return result;
     }
 
-    // Append C-style string
+    /**
+     * Append C-style string
+     * @param lpszData String to append (NULL or empty string will be ignored)
+     */
     void operator+=(const TCHAR *lpszData)
     {
         if (!lpszData || *lpszData == _T('\0'))
@@ -272,14 +353,22 @@ public: // Operator overloads
         m_nSize = newSize;
     }
 
-    // Append TString
+    /**
+     * Append TString
+     * @param other TString to append
+     */
     void operator+=(const TString &other)
     {
         *this += other.m_lpszStr;
     }
 
 public: // String operations (MFC CString compatible)
-    // Extract substring (0-based)
+    /**
+     * Extract substring (0-based)
+     * @param nFirst Starting position (0-based)
+     * @param nCount Number of characters to extract (-1 means to end of string)
+     * @return New TString containing the substring
+     */
     TString Mid(int nFirst, int nCount = -1) const
     {
         int len = GetLength();
@@ -298,7 +387,11 @@ public: // String operations (MFC CString compatible)
         return strTmp;
     }
 
-    // Get leftmost nCount characters
+    /**
+     * Get leftmost nCount characters
+     * @param nCount Number of characters to extract from the left
+     * @return New TString containing leftmost characters
+     */
     TString Left(int nCount) const
     {
         int len = GetLength();
@@ -307,7 +400,11 @@ public: // String operations (MFC CString compatible)
         return Mid(0, nCount);
     }
 
-    // Get rightmost nCount characters
+    /**
+     * Get rightmost nCount characters
+     * @param nCount Number of characters to extract from the right
+     * @return New TString containing rightmost characters
+     */
     TString Right(int nCount) const
     {
         int len = GetLength();
@@ -316,7 +413,12 @@ public: // String operations (MFC CString compatible)
         return Mid(len - nCount, nCount);
     }
 
-    // Insert character or string (0-based)
+    /**
+     * Insert character or string (0-based)
+     * @param nIndex Position to insert at (0-based)
+     * @param ch Character to insert
+     * @return New length of the string
+     */
     int Insert(int nIndex, TCHAR ch)
     {
         int len = GetLength();
@@ -334,7 +436,12 @@ public: // String operations (MFC CString compatible)
         return GetLength();
     }
 
-    // Insert - Insert C-style string at 0-based position
+    /**
+     * Insert - Insert C-style string at 0-based position
+     * @param nIndex Position to insert at (0-based)
+     * @param pstr String to insert (NULL or empty will be ignored)
+     * @return New length of the string
+     */
     int Insert(int nIndex, const TCHAR *pstr)
     {
         if (!pstr || *pstr == _T('\0'))
@@ -358,7 +465,12 @@ public: // String operations (MFC CString compatible)
         return GetLength();
     }
 
-    // Delete substring at position
+    /**
+     * Delete substring at position
+     * @param nIndex Starting position (0-based)
+     * @param nCount Number of characters to delete (default 1)
+     * @return New length of the string
+     */
     int Delete(int nIndex, int nCount = 1)
     {
         int len = GetLength();
@@ -376,7 +488,11 @@ public: // String operations (MFC CString compatible)
         return GetLength();
     }
 
-    // Remove all occurrences of character
+    /**
+     * Remove all occurrences of character
+     * @param chRemove Character to remove
+     * @return Number of characters removed
+     */
     int Remove(TCHAR chRemove)
     {
         int nCount = 0;
@@ -397,14 +513,22 @@ public: // String operations (MFC CString compatible)
     }
 
 public: // Subscript and casts
-    // Implicit conversion to const TCHAR*
+    /**
+     * Implicit conversion to const TCHAR*
+     * @return Const pointer to internal string buffer
+     */
     operator const TCHAR *() const
     {
         return m_lpszStr;
     }
 
 public: // Other functions
-    // Format string
+    /**
+     * Format string
+     * @param lpszFormat Format string (printf-style)
+     * @param ... Variable arguments matching the format string
+     * @return Length of the formatted string, 0 if formatting failed
+     */
     int Format(const TCHAR *lpszFormat, ...)
     {
         if (!lpszFormat)
@@ -432,19 +556,28 @@ public: // Other functions
         return 0;
     }
 
-    // Get string length
+    /**
+     * Get string length
+     * @return Number of characters in the string (excluding null terminator)
+     */
     int GetLength() const
     {
         return (int)_tcslen(m_lpszStr);
     }
 
-    // Check if string is empty
+    /**
+     * Check if string is empty
+     * @return true if string is empty, false otherwise
+     */
     bool IsEmpty() const
     {
         return m_lpszStr[0] == _T('\0');
     }
 
-    // Clear string
+    /**
+     * Clear string
+     * Resets the string to empty state
+     */
     void Empty()
     {
         delete[] m_lpszStr;
@@ -453,7 +586,12 @@ public: // Other functions
         m_lpszStr[0] = _T('\0');
     }
 
-    // Find character (0-based)
+    /**
+     * Find character (0-based)
+     * @param ch Character to find
+     * @param nStart Starting position for search (default 0)
+     * @return 0-based position of first occurrence, -1 if not found
+     */
     int Find(TCHAR ch, int nStart = 0) const
     {
         int len = GetLength();
@@ -470,7 +608,12 @@ public: // Other functions
         return -1;
     }
 
-    // Find substring (0-based)
+    /**
+     * Find substring (0-based)
+     * @param lpszSub Substring to find
+     * @param nStart Starting position for search (default 0)
+     * @return 0-based position of first occurrence, -1 if not found
+     */
     int Find(const TCHAR *lpszSub, int nStart = 0) const
     {
         if (!lpszSub || *lpszSub == _T('\0'))
@@ -486,7 +629,11 @@ public: // Other functions
         return -1;
     }
 
-    // Find character from end
+    /**
+     * Find character from end
+     * @param ch Character to find
+     * @return 0-based position of last occurrence, -1 if not found
+     */
     int ReverseFind(TCHAR ch) const
     {
         int len = GetLength();
@@ -500,7 +647,12 @@ public: // Other functions
         return -1;
     }
 
-    // Replace all occurrences of character
+    /**
+     * Replace all occurrences of character
+     * @param chOld Character to replace
+     * @param chNew Replacement character
+     * @return Number of replacements made
+     */
     int Replace(TCHAR chOld, TCHAR chNew)
     {
         int nCount = 0;
@@ -516,7 +668,12 @@ public: // Other functions
         return nCount;
     }
 
-    // Replace all occurrences of substring
+    /**
+     * Replace all occurrences of substring
+     * @param lpszOld Substring to replace
+     * @param lpszNew Replacement substring
+     * @return Number of replacements made, 0 if failed or not found
+     */
     int Replace(const TCHAR *lpszOld, const TCHAR *lpszNew)
     {
         if (!lpszOld || !lpszNew)
@@ -572,13 +729,19 @@ public: // Other functions
         return nCount;
     }
 
-    // Check if stored size matches actual length
+    /**
+     * Check if stored size matches actual length
+     * @return true if internal size doesn't match string length, false otherwise
+     */
     bool IsDirty() const
     {
         return (int)_tcslen(m_lpszStr) != (m_nSize - 1);
     }
 
-    // Convert to lowercase
+    /**
+     * Convert to lowercase
+     * Converts all uppercase characters to lowercase in-place
+     */
     void MakeLower()
     {
 #if defined(_WIN32)
@@ -603,7 +766,10 @@ public: // Other functions
 #endif
     }
 
-    // Convert to uppercase
+    /**
+     * Convert to uppercase
+     * Converts all lowercase characters to uppercase in-place
+     */
     void MakeUpper()
     {
 #if defined(_WIN32)
@@ -627,14 +793,20 @@ public: // Other functions
 #endif
     }
 
-    // Trim leading and trailing whitespace
+    /**
+     * Trim leading and trailing whitespace
+     * Removes spaces, tabs, carriage returns, and newlines from both ends
+     */
     void Trim()
     {
         TrimLeft();
         TrimRight();
     }
 
-    // Trim leading whitespace
+    /**
+     * Trim leading whitespace
+     * Removes spaces, tabs, carriage returns, and newlines from the left
+     */
     void TrimLeft()
     {
         if (IsEmpty())
@@ -652,7 +824,10 @@ public: // Other functions
         }
     }
 
-    // Trim trailing whitespace
+    /**
+     * Trim trailing whitespace
+     * Removes spaces, tabs, carriage returns, and newlines from the right
+     */
     void TrimRight()
     {
         if (IsEmpty())
@@ -671,7 +846,10 @@ public: // Other functions
         }
     }
 
-    // Trim leading specific character
+    /**
+     * Trim leading specific character
+     * @param chTarget Character to remove from the left
+     */
     void TrimLeft(TCHAR chTarget)
     {
         if (IsEmpty())
@@ -689,7 +867,10 @@ public: // Other functions
         }
     }
 
-    // Trim trailing specific character
+    /**
+     * Trim trailing specific character
+     * @param chTarget Character to remove from the right
+     */
     void TrimRight(TCHAR chTarget)
     {
         if (IsEmpty())
@@ -708,7 +889,10 @@ public: // Other functions
         }
     }
 
-    // Trim leading characters from set
+    /**
+     * Trim leading characters from set
+     * @param lpszTargets String containing all characters to remove from the left
+     */
     void TrimLeft(const TCHAR *lpszTargets)
     {
         if (!lpszTargets || IsEmpty())
@@ -726,7 +910,10 @@ public: // Other functions
         }
     }
 
-    // Trim trailing characters from set
+    /**
+     * Trim trailing characters from set
+     * @param lpszTargets String containing all characters to remove from the right
+     */
     void TrimRight(const TCHAR *lpszTargets)
     {
         if (!lpszTargets || IsEmpty())
@@ -745,7 +932,11 @@ public: // Other functions
         }
     }
 
-    // Case-sensitive compare
+    /**
+     * Case-sensitive compare
+     * @param lpsz String to compare with
+     * @return 0 if equal, <0 if this < lpsz, >0 if this > lpsz
+     */
     int Compare(const TCHAR *lpsz) const
     {
         if (!lpsz)
@@ -753,7 +944,11 @@ public: // Other functions
         return _tcscmp(m_lpszStr, lpsz);
     }
 
-    // Case-insensitive compare
+    /**
+     * Case-insensitive compare
+     * @param lpsz String to compare with
+     * @return 0 if equal (ignoring case), <0 if this < lpsz, >0 if this > lpsz
+     */
     int CompareNoCase(const TCHAR *lpsz) const
     {
         if (!lpsz)
@@ -773,7 +968,11 @@ public: // Other functions
 #endif
     }
 
-    // Find first occurrence of any character from set
+    /**
+     * Find first occurrence of any character from set
+     * @param lpszCharSet String containing characters to search for
+     * @return 0-based position of first match, -1 if not found
+     */
     int FindOneOf(const TCHAR *lpszCharSet) const
     {
         if (!lpszCharSet || IsEmpty())
@@ -789,7 +988,11 @@ public: // Other functions
         return -1;
     }
 
-    // Append formatted string
+    /**
+     * Append formatted string
+     * @param lpszFormat Format string (printf-style)
+     * @param ... Variable arguments matching the format string
+     */
     void AppendFormat(const TCHAR *lpszFormat, ...)
     {
         if (!lpszFormat)
@@ -815,13 +1018,20 @@ public: // Other functions
         }
     }
 
-    // Set string content
+    /**
+     * Set string content
+     * @param pszSrc Source string to copy
+     */
     void SetString(const TCHAR *pszSrc)
     {
         *this = pszSrc;
     }
 
-    // Set string content with length
+    /**
+     * Set string content with length
+     * @param pszSrc Source string to copy
+     * @param nLength Number of characters to copy from source
+     */
     void SetString(const TCHAR *pszSrc, int nLength)
     {
         if (!pszSrc)
@@ -838,13 +1048,20 @@ public: // Other functions
         m_lpszStr[nLength] = _T('\0');
     }
 
-    // Get const string pointer
+    /**
+     * Get const string pointer
+     * @return Const pointer to internal string buffer
+     */
     const TCHAR *GetString() const
     {
         return m_lpszStr;
     }
 
-    // Get/Release buffer
+    /**
+     * Get/Release buffer
+     * @param nMinBufLength Minimum buffer length required (excluding null terminator)
+     * @return Pointer to internal buffer (must call ReleaseBuffer after modification)
+     */
     TCHAR *GetBuffer(int nMinBufLength)
     {
         int nNewSize = nMinBufLength + 1;
@@ -858,7 +1075,10 @@ public: // Other functions
         return m_lpszStr;
     }
 
-    // Release buffer
+    /**
+     * Release buffer
+     * @param nNewLength New length of the string (-1 to calculate automatically)
+     */
     void ReleaseBuffer(int nNewLength = -1)
     {
         if (nNewLength < 0)
@@ -877,27 +1097,33 @@ public: // Other functions
         }
     }
 
-    // Get/Set character at index
+    /**
+     * Get character at index
+     * @param nIndex 0-based index of character to retrieve (must be valid)
+     * @return Character at position
+     */
     TCHAR GetAt(int nIndex) const
     {
-        int len = GetLength();
-        if (nIndex < 0)
-            return _T('\0');
-        if (nIndex >= len)
-            nIndex = len > 0 ? len - 1 : 0;
+        assert(nIndex >= 0 && nIndex < GetLength() && "TString::GetAt: index out of range");
         return m_lpszStr[nIndex];
     }
 
-    // Set character at index
+    /**
+     * Set character at index
+     * @param nIndex 0-based index of character to set (must be valid)
+     * @param ch Character to set at position
+     */
     void SetAt(int nIndex, TCHAR ch)
     {
-        int len = GetLength();
-        // Use assert to catch invalid indices during development
-        assert(nIndex >= 0 && nIndex < len && "TString::SetAt: index out of range");
+        assert(nIndex >= 0 && nIndex < GetLength() && "TString::SetAt: index out of range");
         m_lpszStr[nIndex] = ch;
     }
 
-    // Save string to file
+    /**
+     * Save string to file
+     * @param lpszFileName File path to save to
+     * @return true if successful, false otherwise
+     */
     bool SaveToFile(const TCHAR *lpszFileName) const
     {
         if (!lpszFileName)
@@ -927,7 +1153,11 @@ public: // Other functions
         return count == len;
     }
 
-    // Load string from file
+    /**
+     * Load string from file
+     * @param lpszFileName File path to load from
+     * @return true if successful, false otherwise
+     */
     bool LoadFromFile(const TCHAR *lpszFileName)
     {
         if (!lpszFileName)

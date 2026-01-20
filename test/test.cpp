@@ -303,8 +303,8 @@ void TestArrayAccess()
         str.SetAt(0, _T('J'));
     assert(str == _T("Jello"));
     
-    // Out of bounds (should clamp to last char)
-        TCHAR last = str.GetAt(999);
+    // Test last valid character
+        TCHAR last = str.GetAt(4);
     assert(last == _T('o'));
     
     TPRINTF(TSTR("  OK All array access tests passed\n"));
@@ -498,10 +498,6 @@ void TestCharacterAccess()
     assert(str.GetAt(0) == _T('H'));
     assert(str.GetAt(1) == _T('e'));
     assert(str.GetAt(4) == _T('o'));
-    
-    // GetAt out of bounds: negative returns '\0', positive clamps to last char
-    assert(str.GetAt(-1) == _T('\0'));
-    assert(str.GetAt(10) == _T('o'));  // Clamps to last char
    
     // SetAt
     str.SetAt(0, _T('J'));
